@@ -1,0 +1,19 @@
+{
+    "name": "emmanuel/e-wallet",
+    "description": "E-wallet for saving money online",
+    "type": "project",
+    "autoload": {
+        "psr-4": {
+            "Emmanuel\\EWallet\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Sandjio",
+            "email": "emmasandjio@gmail.com"
+        }
+    ],
+    "require-dev": {
+        "phpunit/phpunit": "^12.5"
+    }
+}
