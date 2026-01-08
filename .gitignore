@@ -1,1 +1,9 @@
-vendor
+/vendor/
+/.phpunit.cache/
+composer.lock
+.idea/
+.vscode/
+*.log
+.DS_Store
+.env
+config/database.local.php
