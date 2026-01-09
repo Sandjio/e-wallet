@@ -10,10 +10,10 @@ class TransactionTest extends TestCase
 {
     public function testCreditTransactionCreation(): void
     {
-        $transaction = new Transaction('txn-1', 'wallet-1', 'credit', 100.0);
+        $transaction = new Transaction(1234, 4567, 'credit', 100.0);
         
-        $this->assertEquals('txn-1', $transaction->getId());
-        $this->assertEquals('wallet-1', $transaction->getWalletId());
+        $this->assertEquals(1234, $transaction->getId());
+        $this->assertEquals(4567, $transaction->getWalletId());
         $this->assertEquals('credit', $transaction->getType());
         $this->assertEquals(100.0, $transaction->getAmount());
         $this->assertTrue($transaction->isCredit());
@@ -22,7 +22,7 @@ class TransactionTest extends TestCase
 
     public function testDebitTransactionCreation(): void
     {
-        $transaction = new Transaction('txn-2', 'wallet-2', 'debit', 50.0);
+        $transaction = new Transaction(4321, 5678, 'debit', 50.0);
         
         $this->assertEquals('debit', $transaction->getType());
         $this->assertTrue($transaction->isDebit());
@@ -33,19 +33,19 @@ class TransactionTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Transaction type must be credit or debit');
-        new Transaction('txn-3', 'wallet-3', 'invalid', 100.0);
+        new Transaction(7890, 9876, 'invalid', 100.0);
     }
 
     public function testNegativeAmount(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Transaction amount must be positive');
-        new Transaction('txn-4', 'wallet-4', 'credit', -100.0);
+        new Transaction(5906, 3409, 'credit', -100.0);
     }
 
     public function testZeroAmount(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        new Transaction('txn-5', 'wallet-5', 'credit', 0);
+        new Transaction(3612, 9653, 'credit', 0);
     }
 }
