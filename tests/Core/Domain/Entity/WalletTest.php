@@ -12,20 +12,20 @@ class WalletTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->wallet = new Wallet('wallet-1', 'user-1', 500.0);
+        $this->wallet = new Wallet(1234, 4322, 500.0);
     }
 
     public function testWalletCreation(): void
     {
-        $this->assertEquals('wallet-1', $this->wallet->getId());
-        $this->assertEquals('user-1', $this->wallet->getUserId());
+        $this->assertEquals(1234, $this->wallet->getId());
+        $this->assertEquals(4322, $this->wallet->getUserId());
         $this->assertEquals(500.0, $this->wallet->getBalance());
         $this->assertNull($this->wallet->getUpdatedAt());
     }
 
     public function testDefaultBalance(): void
     {
-        $wallet = new Wallet('wallet-2', 'user-2');
+        $wallet = new Wallet(4321, 4532);
         $this->assertEquals(0.0, $wallet->getBalance());
     }
 

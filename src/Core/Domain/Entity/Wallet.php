@@ -6,13 +6,13 @@ use DateTime;
 
 class Wallet
 {
-    private string $id;
-    private string $userId;
+    private int $id;
+    private int $userId;
     private float $balance;
     private DateTime $createdAt;
     private ?DateTime $updatedAt;
 
-    public function __construct(string $id, string $userId, float $balance = 0.0)
+    public function __construct(int $id, int $userId, float $balance = 0.0)
     {
         $this->id = $id;
         $this->userId = $userId;
@@ -21,12 +21,12 @@ class Wallet
         $this->updatedAt = null;
     }
 
-    public function getId(): string
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getUserId(): string
+    public function getUserId(): int
     {
         return $this->userId;
     }
