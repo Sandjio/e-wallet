@@ -16,12 +16,24 @@ final class WalletMySQLRepository implements WalletRepository
         $stmt->execute([$userId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        return new Wallet($row['id'], $row['user_id'], (float) $row['balance']);
+        if (!$row) {
+            throw new \RuntimeException('Wallet not found for user ID: ' . $userId);
+        }
+
+        return new Wallet((int) $row['id'], (int) $row['user_id'], (float) $row['balance']);
     }
 
     public function save(Wallet $wallet): void
     {
         $stmt = $this->pdo->prepare('UPDATE wallets SET balance = ? WHERE user_id = ?');
         $stmt->execute([$wallet->getBalance(), $wallet->getUserId()]);
+    }
+
+    public function create(int $userId): Wallet
+    {
+        $stmt = $this->pdo->prepare('INSERT INTO wallets (user_id, balance) VALUES (?, 0.00)');
+        $stmt->execute([$userId]);
+        $walletId = (int) $this->pdo->lastInsertId();
+        return new Wallet($walletId, $userId, 0.0);
     }
 }
