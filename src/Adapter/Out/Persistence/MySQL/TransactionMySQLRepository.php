@@ -24,7 +24,9 @@ final class TransactionMySQLRepository implements TransactionRepository
     public function findByWalletId(int $walletId, int $limit = 10): array
     {
         $stmt = $this->pdo->prepare('SELECT id, wallet_id, type, amount, orange_money_number, created_at FROM transactions WHERE wallet_id = ? ORDER BY created_at DESC LIMIT ?');
-        $stmt->execute([$walletId, $limit]);
+        $stmt->bindValue(1, $walletId, PDO::PARAM_INT);
+        $stmt->bindValue(2, $limit, PDO::PARAM_INT);
+        $stmt->execute();
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         $transactions = [];
