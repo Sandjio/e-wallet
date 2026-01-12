@@ -16,7 +16,9 @@ final class WalletController
 
     public function credit(): void
     {
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
         if (!isset($_SESSION['user_id'])) {
             header('Location: /login');
             exit;
@@ -55,7 +57,9 @@ final class WalletController
 
     public function debit(): void
     {
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
         if (!isset($_SESSION['user_id'])) {
             header('Location: /login');
             exit;
@@ -94,7 +98,9 @@ final class WalletController
 
     public function getWallet(): array
     {
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
         if (!isset($_SESSION['user_id'])) {
             return ['error' => 'Unauthorized'];
         }
