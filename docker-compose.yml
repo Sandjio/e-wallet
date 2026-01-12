@@ -1,0 +1,43 @@
+services:
+  web:
+    build: .
+    container_name: e-wallet-web
+    ports:
+      - "8000:80"
+    volumes:
+      - .:/var/www/html
+      - ./vendor:/var/www/html/vendor
+    depends_on:
+      - db
+    environment:
+      - HOST=db
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - CHARSET=utf8mb4
+      - DNS=mysql:host=db;dbname=${DB_NAME};charset=utf8mb4
+    networks:
+      - e-wallet-network
+
+  db:
+    image: mysql:8.0
+    container_name: e-wallet-db
+    ports:
+      - "3307:3307"
+    environment:
+      - MYSQL_ROOT_PASSWORD=root_password
+      - MYSQL_DATABASE=${DB_USER}
+      - MYSQL_USER=${DB_USER}
+      - MYSQL_PASSWORD=${DB_ROOT_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    networks:
+      - e-wallet-network
+
+volumes:
+  db_data:
+
+networks:
+  e-wallet-network:
+    driver: bridge

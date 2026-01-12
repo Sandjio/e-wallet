@@ -1,0 +1,10 @@
+vendor/
+node_modules/
+.git/
+.gitignore
+.env
+*.md
+.idea/
+.vscode/
+tests/
+phpunit.xml
