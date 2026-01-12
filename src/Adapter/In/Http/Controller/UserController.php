@@ -30,7 +30,9 @@ final class UserController
             $user = $this->userUseCase->register($email, $password, $firstName, $lastName, $orangeMoneyNumber);
 
             // Start session and set user data
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             $_SESSION['user_id'] = $user->getId();
             $_SESSION['user_email'] = $user->getEmail();
             $_SESSION['user_name'] = $user->getFullName();
@@ -38,7 +40,9 @@ final class UserController
             header('Location: /dashboard');
             exit;
         } catch (\Exception $e) {
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             $_SESSION['error'] = $e->getMessage();
             header('Location: /register');
             exit;
@@ -64,7 +68,9 @@ final class UserController
             $user = $this->userUseCase->login($email, $password);
 
             // Start session and set user data
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             $_SESSION['user_id'] = $user->getId();
             $_SESSION['user_email'] = $user->getEmail();
             $_SESSION['user_name'] = $user->getFullName();
@@ -72,7 +78,9 @@ final class UserController
             header('Location: /dashboard');
             exit;
         } catch (\Exception $e) {
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             $_SESSION['error'] = $e->getMessage();
             header('Location: /login');
             exit;
@@ -81,7 +89,9 @@ final class UserController
 
     public function logout(): void
     {
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
         session_destroy();
         header('Location: /login');
         exit;
