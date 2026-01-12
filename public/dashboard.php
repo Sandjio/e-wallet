@@ -1,3 +1,25 @@
+<?php
+// Ensure session is started
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Ensure walletData is set with default structure if not already set
+if (!isset($walletData) || !is_array($walletData)) {
+    $walletData = [
+        'wallet' => ['balance' => 0.00],
+        'transactions' => []
+    ];
+}
+
+// Ensure wallet and transactions keys exist
+if (!isset($walletData['wallet'])) {
+    $walletData['wallet'] = ['balance' => 0.00];
+}
+if (!isset($walletData['transactions'])) {
+    $walletData['transactions'] = [];
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -23,7 +45,7 @@
 
         <div class="wallet-balance">
             <h3>Wallet Balance</h3>
-            <div class="amount" id="walletBalance"><?php echo number_format($walletData['wallet']['balance'], 2); ?> FCFA</div>
+            <div class="amount" id="walletBalance"><?php echo number_format($walletData['wallet']['balance'] ?? 0.00, 2); ?> FCFA</div>
         </div>
 
         <div class="actions">
@@ -43,23 +65,45 @@
         <div class="transactions">
             <h3>Recent Transactions</h3>
             <ul class="transaction-list" id="transactionList">
-                <?php if (empty($walletData['transactions'])): ?>
+                <?php if (empty($walletData['transactions'] ?? [])): ?>
                     <li class="transaction-item">No transactions yet</li>
                 <?php else: ?>
-                    <?php foreach ($walletData['transactions'] as $transaction): ?>
+                    <?php foreach (($walletData['transactions'] ?? []) as $transaction): ?>
                         <li class="transaction-item">
                             <div>
                                 <span class="transaction-type <?php echo $transaction['type']; ?>">
                                     <?php echo strtoupper($transaction['type']); ?>
                                 </span>
-                                <span style="margin-left: 10px;"><?php echo $transaction['orange_money_number']; ?></span>
+                                <span class="transaction-status status-<?php echo strtolower($transaction['status'] ?? 'pending'); ?>" style="margin-left: 8px; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; 
+                                    background: <?php 
+                                        echo match(strtolower($transaction['status'] ?? 'pending')) {
+                                            'success' => '#d4edda',
+                                            'failed' => '#f8d7da',
+                                            default => '#fff3cd'
+                                        };
+                                    ?>; 
+                                    color: <?php 
+                                        echo match(strtolower($transaction['status'] ?? 'pending')) {
+                                            'success' => '#155724',
+                                            'failed' => '#721c24',
+                                            default => '#856404'
+                                        };
+                                    ?>;">
+                                    <?php echo $transaction['status'] ?? 'PENDING'; ?>
+                                </span>
+                                <span style="margin-left: 10px;"><?php echo htmlspecialchars($transaction['orange_money_number'] ?? ''); ?></span>
                                 <div style="font-size: 12px; color: #666; margin-top: 5px;">
-                                    <?php echo $transaction['created_at']; ?>
+                                    <?php echo htmlspecialchars($transaction['created_at'] ?? ''); ?>
                                 </div>
+                                <?php if (!empty($transaction['provider_reference'])): ?>
+                                    <div style="font-size: 11px; color: #999; margin-top: 2px;">
+                                        Ref: <?php echo htmlspecialchars($transaction['provider_reference']); ?>
+                                    </div>
+                                <?php endif; ?>
                             </div>
-                            <div style="font-weight: bold; color: <?php echo $transaction['type'] === 'credit' ? '#3c3' : '#c33'; ?>">
-                                <?php echo $transaction['type'] === 'credit' ? '+' : '-'; ?>
-                                <?php echo number_format($transaction['amount'], 2); ?> FCFA
+                            <div style="font-weight: bold; color: <?php echo ($transaction['type'] ?? '') === 'credit' ? '#3c3' : '#c33'; ?>">
+                                <?php echo ($transaction['type'] ?? '') === 'credit' ? '+' : '-'; ?>
+                                <?php echo number_format($transaction['amount'] ?? 0, 2); ?> FCFA
                             </div>
                         </li>
                     <?php endforeach; ?>
