@@ -61,6 +61,15 @@ switch ($requestUri) {
             exit;
         }
 
+        // Ensure walletData has the expected structure
+        if (!isset($walletData) || !is_array($walletData)) {
+            $_SESSION['error'] = 'Unable to load wallet data';
+            $walletData = [
+                'wallet' => ['balance' => 0.00],
+                'transactions' => []
+            ];
+        }
+
         require __DIR__ . '/dashboard.php';
         break;
 
@@ -80,6 +89,10 @@ switch ($requestUri) {
             header('Location: /dashboard');
             exit;
         }
+        break;
+
+    case 'orange-money/confirm.php':
+        require __DIR__ . '/orange-money/confirm.php';
         break;
 
     default:
