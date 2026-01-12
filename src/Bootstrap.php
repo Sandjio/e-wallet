@@ -7,6 +7,8 @@ use Emmanuel\EWallet\Adapter\In\Http\Controller\WalletController;
 use Emmanuel\EWallet\Adapter\Out\Persistence\MySQL\UserMySQLRepository;
 use Emmanuel\EWallet\Adapter\Out\Persistence\MySQL\WalletMySQLRepository;
 use Emmanuel\EWallet\Adapter\Out\Persistence\MySQL\TransactionMySQLRepository;
+use Emmanuel\EWallet\Adapter\Out\Persistence\MySQL\PaymentRequestMySQLRepository;
+use Emmanuel\EWallet\Adapter\Out\Payment\FakeOrangeMoneyGateway;
 use Emmanuel\EWallet\Core\Application\UserService;
 use Emmanuel\EWallet\Core\Application\WalletService;
 
@@ -23,10 +25,20 @@ try {
 $userRepository = new UserMySQLRepository($pdo);
 $walletRepository = new WalletMySQLRepository($pdo);
 $transactionRepository = new TransactionMySQLRepository($pdo);
+$paymentRequestRepository = new PaymentRequestMySQLRepository($pdo);
+
+// Payment Gateway (can be swapped with real Orange Money API later)
+$paymentGateway = new FakeOrangeMoneyGateway();
 
 // Services
 $userService = new UserService($userRepository, $walletRepository);
-$walletService = new WalletService($walletRepository, $transactionRepository);
+$walletService = new WalletService(
+    $walletRepository,
+    $transactionRepository,
+    $paymentRequestRepository,
+    $paymentGateway,
+    $pdo
+);
 
 // Controllers
 $userController = new UserController($userService);
@@ -35,5 +47,8 @@ $walletController = new WalletController($walletService, $walletRepository, $tra
 return [
     'userController' => $userController,
     'walletController' => $walletController,
+    'walletService' => $walletService,
+    'transactionRepository' => $transactionRepository,
+    'pdo' => $pdo,
 ];
 
