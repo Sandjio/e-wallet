@@ -43,10 +43,10 @@ final class WalletController
                 throw new \InvalidArgumentException('Orange Money number is required');
             }
 
-            $this->walletUseCase->credit($userId, $amount, $orangeMoneyNumber);
+            $providerReference = $this->walletUseCase->credit($userId, $amount, $orangeMoneyNumber);
 
-            $_SESSION['success'] = 'Wallet credited successfully';
-            header('Location: /dashboard');
+            // Redirect to confirmation page
+            header('Location: /orange-money/confirm.php?ref=' . urlencode($providerReference));
             exit;
         } catch (\Exception $e) {
             $_SESSION['error'] = $e->getMessage();
@@ -84,10 +84,10 @@ final class WalletController
                 throw new \InvalidArgumentException('Orange Money number is required');
             }
 
-            $this->walletUseCase->debit($userId, $amount, $orangeMoneyNumber);
+            $providerReference = $this->walletUseCase->debit($userId, $amount, $orangeMoneyNumber);
 
-            $_SESSION['success'] = 'Wallet debited successfully';
-            header('Location: /dashboard');
+            // Redirect to confirmation page
+            header('Location: /orange-money/confirm.php?ref=' . urlencode($providerReference));
             exit;
         } catch (\Exception $e) {
             $_SESSION['error'] = $e->getMessage();
@@ -107,12 +107,16 @@ final class WalletController
 
         $userId = (int) $_SESSION['user_id'];
         $wallet = $this->walletRepository->getByUserId($userId);
+        
+        // Calculate balance from SUCCESS transactions (ledger-based)
+        $balance = $this->walletUseCase->getBalance($userId);
+        
         $transactions = $this->transactionRepository->findByWalletId($wallet->getId(), 10);
 
         return [
             'wallet' => [
                 'id' => $wallet->getId(),
-                'balance' => $wallet->getBalance(),
+                'balance' => $balance,
             ],
             'transactions' => array_map(function ($transaction) {
                 return [
@@ -120,6 +124,8 @@ final class WalletController
                     'type' => $transaction->getType(),
                     'amount' => $transaction->getAmount(),
                     'orange_money_number' => $transaction->getOrangeMoneyNumber(),
+                    'status' => $transaction->getStatus(),
+                    'provider_reference' => $transaction->getProviderReference(),
                     'created_at' => $transaction->getCreatedAt()->format('Y-m-d H:i:s'),
                 ];
             }, $transactions)
