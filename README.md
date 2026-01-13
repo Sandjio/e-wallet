@@ -11,6 +11,10 @@ A simple E-wallet web application built with vanilla PHP, HTML, CSS, JavaScript,
 - Debit Wallet (using Orange Money)
 - Transaction History
 
+## Video Demo
+
+https://github.com/user-attachments/assets/e-wallet-demo.mp4
+
 ## Technology Stack
 
 - **Backend**: PHP 8.0+
@@ -18,22 +22,29 @@ A simple E-wallet web application built with vanilla PHP, HTML, CSS, JavaScript,
 - **Database**: MySQL
 - **Architecture**: Hexagonal Architecture (Ports & Adapters)
 - **Testing**: PHPUnit
+- **Containerization**: Docker & Docker Compose
+- **Environment Management**: PHP dotenv
 
 ## Project Structure
 
 ```
 e-wallet/
 ├── config/
-│   └── database.php          # Database configuration
+│   └── database.php          # Database configuration (uses .env)
 ├── database/
 │   └── schema.sql            # Database schema
 ├── public/
-│   ├── index.php            # Entry point and routing
+│   ├── index.php             # Entry point
+│   ├── router.php            # Routing logic
 │   ├── login.php             # Login page
 │   ├── register.php          # Registration page
 │   ├── dashboard.php         # Dashboard page
 │   ├── css/
 │   │   └── style.css         # Stylesheet
+│   ├── orange-money/
+│   │   └── confirm.php       # Orange Money confirmation
+│   ├── webhooks/
+│   │   └── orange-money.php  # Orange Money webhook handler
 │   └── .htaccess             # Apache rewrite rules
 ├── src/
 │   ├── Bootstrap.php         # Dependency injection container
@@ -42,17 +53,29 @@ e-wallet/
 │   │   ├── Domain/           # Domain entities and value objects
 │   │   └── Port/
 │   │       ├── In/           # Inbound ports (use case interfaces)
-│   │       └── Out/           # Outbound ports (repository interfaces)
+│   │       └── Out/          # Outbound ports (repository interfaces)
 │   └── Adapter/
 │       ├── In/               # Inbound adapters (controllers)
 │       └── Out/              # Outbound adapters (repositories)
-└── tests/                    # Test files
+├── tests/                    # Test files
+├── vendor/                   # Composer dependencies
+├── .env                      # Environment variables (not in git)
+├── .env.example              # Environment template
+├── docker-compose.yml        # Docker services configuration
+├── Dockerfile                # Docker image definition
+├── composer.json             # PHP dependencies
+└── phpunit.xml               # PHPUnit configuration
 ```
 
 ## Setup Instructions
 
 ### Prerequisites
 
+**Option A: Using Docker (Recommended)**
+- Docker
+- Docker Compose
+
+**Option B: Manual Setup**
 - PHP 8.0 or higher
 - MySQL 5.7 or higher
 - Composer
@@ -60,47 +83,74 @@ e-wallet/
 
 ### Installation
 
-1. **Clone the repository** (if applicable) or navigate to the project directory
+#### Option A: Docker Setup (Recommended)
+
+1. **Clone the repository**:
+   ```bash
+   git clone <repository-url>
+   cd e-wallet
+   ```
+
+2. **Configure environment**:
+   ```bash
+   cp .env.example .env
+   ```
+   Edit `.env` with your preferred database credentials
+
+3. **Start Docker containers**:
+   ```bash
+   docker-compose up -d
+   ```
+
+4. **Install dependencies**:
+   ```bash
+   docker-compose exec app composer install
+   ```
+
+5. **Import database schema**:
+   ```bash
+   docker-compose exec db mysql -u ewallet_user -pewallet_password ewallet < database/schema.sql
+   ```
+
+6. **Access the application**:
+   Open http://localhost:8000
+
+#### Option B: Manual Setup
+
+1. **Clone the repository**:
+   ```bash
+   git clone <repository-url>
+   cd e-wallet
+   ```
 
 2. **Install dependencies**:
    ```bash
    composer install
    ```
 
-3. **Configure the database**:
-   - Edit `config/database.php` with your database credentials
-   - Create the database and import the schema:
-     ```bash
-     mysql -u root -p < database/schema.sql
-     ```
-   Or manually:
-     ```sql
-     mysql -u root -p
-     source database/schema.sql
-     ```
+3. **Configure environment**:
+   ```bash
+   cp .env.example .env
+   ```
+   Edit `.env` with your database credentials
 
-4. **Configure web server**:
+4. **Create database and import schema**:
+   ```bash
+   mysql -u root -p < database/schema.sql
+   ```
+
+5. **Start the server**:
    
-   **Option A: Using PHP built-in server** (for development):
+   **Using PHP built-in server**:
    ```bash
    cd public
    php -S localhost:8000
    ```
-   Then access: http://localhost:8000
+   
+   **Using Apache/Nginx**: Point document root to the `public` directory
 
-   **Option B: Using Apache**:
-   - Point your Apache document root to the `public` directory
-   - Ensure mod_rewrite is enabled
-   - Access via your configured domain
-
-   **Option C: Using Nginx**:
-   - Configure Nginx to point to the `public` directory
-   - Set up proper rewrite rules for routing
-
-5. **Set proper permissions** (if needed):
-   ```bash
-   chmod -R 755 public
-   ```
+6. **Access the application**:
+   Open http://localhost:8000
 
 ## Usage
 
