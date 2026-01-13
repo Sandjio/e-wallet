@@ -13,7 +13,9 @@ A simple E-wallet web application built with vanilla PHP, HTML, CSS, JavaScript,
 
 ## Video Demo
 
-[<video controls src="https://github.com/Sandjio/e-wallet/blob/main/demo/e-wallet-demo.mp4" title="https://github.com/user-attachments/assets/e-wallet-demo.mp4"></video>](https://youtu.be/S7Qt7vUiG04)
+[![E-Wallet Demo](https://img.youtube.com/vi/S7Qt7vUiG04/0.jpg)](https://www.youtube.com/watch?v=S7Qt7vUiG04)
+
+[Watch the full demo on YouTube](https://www.youtube.com/watch?v=S7Qt7vUiG04)
 
 ## Technology Stack
 
